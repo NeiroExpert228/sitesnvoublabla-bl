@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Minecraft Character Quiz</title>
+<title>Minecraft Snake Game</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   
   body {
     font-family: 'Courier New', monospace;
     background: 
-      linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+      linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
       repeating-linear-gradient(0deg, #3a5a2a 0px, #3a5a2a 32px, #2d4a20 32px, #2d4a20 64px);
     background-size: cover, 64px 64px;
     min-height: 100vh;
@@ -20,32 +20,6 @@
     padding: 20px;
     color: #fff;
     image-rendering: pixelated;
-    position: relative;
-    overflow-x: hidden;
-  }
-  
-  .snowflake {
-    position: fixed;
-    top: -10px;
-    color: #fff;
-    user-select: none;
-    pointer-events: none;
-    z-index: 1;
-    animation: fall linear infinite;
-    text-shadow: 0 0 5px rgba(255,255,255,0.7);
-  }
-  
-  @keyframes fall {
-    0% {
-      transform: translateY(0) translateX(0) rotate(0deg);
-      opacity: 0;
-    }
-    10% { opacity: 1; }
-    90% { opacity: 1; }
-    100% {
-      transform: translateY(100vh) translateX(50px) rotate(360deg);
-      opacity: 0;
-    }
   }
   
   .container {
@@ -54,1598 +28,540 @@
     box-shadow: 
       inset 0 0 0 2px #555,
       8px 8px 0 rgba(0,0,0,0.5);
-    max-width: 700px;
-    width: 100%;
     padding: 30px;
-    position: relative;
-    z-index: 10;
-  }
-  
-  .garland {
-    position: absolute;
-    top: -8px;
-    left: 0;
-    right: 0;
-    height: 20px;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    pointer-events: none;
-    z-index: 20;
-  }
-  
-  .garland::before {
-    content: '';
-    position: absolute;
-    top: 5px;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: #2a4a2a;
-    border: 1px solid #000;
-  }
-  
-  .light {
-    width: 12px;
-    height: 16px;
-    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-    border: 1px solid #000;
-    position: relative;
-    z-index: 2;
-    animation: glow 1.5s infinite alternate;
-  }
-  
-  .light.red { background: #ff3030; box-shadow: 0 0 8px #ff3030; }
-  .light.green { background: #30ff30; box-shadow: 0 0 8px #30ff30; animation-delay: 0.3s; }
-  .light.yellow { background: #ffff30; box-shadow: 0 0 8px #ffff30; animation-delay: 0.6s; }
-  .light.blue { background: #3090ff; box-shadow: 0 0 8px #3090ff; animation-delay: 0.9s; }
-  
-  @keyframes glow {
-    0% { opacity: 0.4; filter: brightness(0.7); }
-    100% { opacity: 1; filter: brightness(1.3); }
+    text-align: center;
   }
   
   h1 {
-    font-size: 1.8em;
-    text-align: center;
+    font-size: 2em;
     color: #55ff55;
     text-shadow: 3px 3px 0 #000;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     letter-spacing: 2px;
-    line-height: 1.3;
   }
   
-  h2 {
-    font-size: 1.4em;
-    color: #ffff55;
-    text-shadow: 2px 2px 0 #000;
+  .score-board {
+    display: flex;
+    justify-content: space-around;
     margin-bottom: 20px;
-    line-height: 1.4;
+    gap: 20px;
   }
   
-  .screen { display: none; }
-  .screen.active { display: block; animation: fadeIn 0.4s; }
-  
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  
-  .welcome-banner {
-    background: linear-gradient(to bottom, #3a5a2a, #2d4a20);
+  .score-item {
+    background: #1a1a1a;
     border: 3px solid #000;
-    box-shadow: inset 0 0 0 2px #5a8a4a;
-    padding: 25px;
-    text-align: center;
-    margin-bottom: 25px;
-    position: relative;
-    overflow: hidden;
+    box-shadow: inset 0 0 0 2px #555;
+    padding: 10px 20px;
+    min-width: 120px;
   }
   
-  .welcome-banner::before {
-    content: '❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆';
-    position: absolute;
-    top: 5px;
-    left: 0;
-    right: 0;
-    font-size: 0.9em;
-    color: rgba(255,255,255,0.3);
-    letter-spacing: 10px;
-  }
-  
-  .welcome-banner::after {
-    content: '❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆';
-    position: absolute;
-    bottom: 5px;
-    left: 0;
-    right: 0;
-    font-size: 0.9em;
-    color: rgba(255,255,255,0.3);
-    letter-spacing: 10px;
-  }
-  
-  .welcome-banner h1 {
-    margin: 0;
-    font-size: 1.6em;
-  }
-  
-  .welcome-banner .subtitle {
+  .score-label {
     color: #ffff55;
-    margin-top: 10px;
-    font-size: 1.1em;
-    text-shadow: 2px 2px 0 #000;
+    font-size: 0.9em;
+    text-shadow: 1px 1px 0 #000;
   }
   
-  .ny-greeting {
-    background: linear-gradient(to right, #8b0000, #b22222, #8b0000);
-    border: 2px solid #ffd700;
-    box-shadow: inset 0 0 0 1px #ffd700;
-    padding: 12px;
-    margin-top: 15px;
-    color: #ffd700;
+  .score-value {
+    color: #55ff55;
+    font-size: 1.8em;
     font-weight: bold;
     text-shadow: 2px 2px 0 #000;
-    letter-spacing: 1px;
-    font-size: 1em;
   }
   
-  .menu-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
+  canvas {
+    border: 4px solid #000;
+    box-shadow: inset 0 0 0 2px #555, 0 0 20px rgba(0,0,0,0.5);
+    background: #1a1a1a;
+    display: block;
+    margin: 0 auto;
+    image-rendering: pixelated;
+  }
+  
+  .controls {
     margin-top: 20px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
   }
   
-  .menu-btn {
+  .btn {
     background: #55aa55;
     border: 3px solid #000;
-    box-shadow: inset 0 0 0 2px #77cc77, 5px 5px 0 rgba(0,0,0,0.5);
+    box-shadow: inset 0 0 0 2px #77cc77, 4px 4px 0 rgba(0,0,0,0.5);
     color: #fff;
-    padding: 18px 30px;
+    padding: 12px 25px;
     font-family: inherit;
-    font-size: 1.3em;
+    font-size: 1.1em;
     font-weight: bold;
     cursor: pointer;
     text-shadow: 2px 2px 0 #000;
-    letter-spacing: 1px;
     transition: all 0.15s;
-    text-align: center;
   }
   
-  .menu-btn:hover {
+  .btn:hover {
     background: #66bb66;
     transform: translate(-2px, -2px);
-    box-shadow: inset 0 0 0 2px #88dd88, 7px 7px 0 rgba(0,0,0,0.5);
+    box-shadow: inset 0 0 0 2px #88dd88, 6px 6px 0 rgba(0,0,0,0.5);
   }
   
-  .menu-btn.secondary {
+  .btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: inset 0 0 0 2px #77cc77, 2px 2px 0 rgba(0,0,0,0.5);
+  }
+  
+  .btn.secondary {
     background: #4a6a7a;
-    box-shadow: inset 0 0 0 2px #6a8a9a, 5px 5px 0 rgba(0,0,0,0.5);
+    box-shadow: inset 0 0 0 2px #6a8a9a, 4px 4px 0 rgba(0,0,0,0.5);
   }
   
-  .menu-btn.secondary:hover {
+  .btn.secondary:hover {
     background: #5a8a9a;
-    box-shadow: inset 0 0 0 2px #7aaaba, 7px 7px 0 rgba(0,0,0,0.5);
   }
   
-  .menu-btn.back {
-    background: #7a5a4a;
-    box-shadow: inset 0 0 0 2px #9a7a6a, 5px 5px 0 rgba(0,0,0,0.5);
-    font-size: 1em;
-    padding: 12px 20px;
-  }
-  
-  .menu-btn.back:hover {
-    background: #9a7a6a;
-  }
-  
-  .lang-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 20px;
-  }
-  
-  .lang-btn {
-    background: #4a4a4a;
-    border: 3px solid #000;
-    box-shadow: inset 0 0 0 2px #666, 4px 4px 0 rgba(0,0,0,0.5);
-    color: #fff;
-    padding: 15px 20px;
-    font-family: inherit;
-    font-size: 1.1em;
-    cursor: pointer;
-    transition: all 0.15s;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-  }
-  
-  .lang-btn:hover {
-    background: #5a6a3a;
-    transform: translate(-2px, -2px);
-    box-shadow: inset 0 0 0 2px #7a8a5a, 6px 6px 0 rgba(0,0,0,0.5);
-  }
-  
-  .lang-btn.active {
-    background: #55aa55;
-    box-shadow: inset 0 0 0 2px #77cc77, 4px 4px 0 rgba(0,0,0,0.5);
-  }
-  
-  .lang-flag {
-    font-size: 1.8em;
-  }
-  
-  .lang-name {
-    font-weight: bold;
-    flex: 1;
-  }
-  
-  .lang-check {
-    color: #ffff55;
-    font-size: 1.3em;
-  }
-  
-  .progress-bar {
+  .instructions {
     background: #1a1a1a;
     border: 2px solid #555;
-    height: 24px;
-    margin-bottom: 20px;
-    position: relative;
-    overflow: hidden;
+    padding: 15px;
+    margin-top: 20px;
+    font-size: 0.95em;
+    line-height: 1.6;
+    color: #ddd;
   }
   
-  .progress-fill {
-    background: linear-gradient(to bottom, #55ff55 0%, #2d8a2d 100%);
-    height: 100%;
-    width: 0%;
-    transition: width 0.4s;
-  }
-  
-  .progress-text {
+  .game-over {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-weight: bold;
-    text-shadow: 1px 1px 0 #000;
-    z-index: 2;
-  }
-  
-  .options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
-    margin-top: 20px;
-  }
-  
-  .option-btn {
-    background: #4a4a4a;
-    border: 3px solid #000;
-    box-shadow: inset 0 0 0 2px #666, 4px 4px 0 rgba(0,0,0,0.5);
-    color: #fff;
-    padding: 15px 20px;
-    font-family: inherit;
-    font-size: 1em;
+    background: rgba(0,0,0,0.9);
+    border: 4px solid #ff5555;
+    box-shadow: inset 0 0 0 2px #ff7777, 0 0 30px rgba(255,0,0,0.5);
+    padding: 40px;
     text-align: center;
-    cursor: pointer;
-    transition: all 0.15s;
-    font-weight: bold;
+    display: none;
+    z-index: 100;
   }
   
-  .option-btn:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: inset 0 0 0 2px #7a8a5a, 6px 6px 0 rgba(0,0,0,0.5);
-  }
-  
-  .option-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: inset 0 0 0 2px #666, 2px 2px 0 rgba(0,0,0,0.5);
-  }
-  
-  .option-btn.yes { background: #4a7a4a; }
-  .option-btn.yes:hover { background: #5a9a5a; }
-  
-  .option-btn.no { background: #7a4a4a; }
-  .option-btn.no:hover { background: #9a5a5a; }
-  
-  .option-btn.partial { background: #7a6a4a; }
-  .option-btn.partial:hover { background: #9a8a5a; }
-  
-  .option-btn.possible { background: #4a6a7a; }
-  .option-btn.possible:hover { background: #5a8a9a; }
-  
-  .option-btn.unknown { background: #5a5a5a; }
-  .option-btn.unknown:hover { background: #7a7a7a; }
-  
-  .result-card {
-    background: #1a1a1a;
-    border: 3px solid #555;
-    padding: 25px;
-    text-align: center;
-    margin-bottom: 20px;
-    position: relative;
-  }
-  
-  .result-card::before {
-    content: '🎄';
-    position: absolute;
-    top: -15px;
-    left: 15px;
-    font-size: 2em;
-  }
-  
-  .result-card::after {
-    content: '🎄';
-    position: absolute;
-    top: -15px;
-    right: 15px;
-    font-size: 2em;
-  }
-  
-  .result-emoji {
-    font-size: 5em;
-    margin-bottom: 15px;
+  .game-over.active {
     display: block;
-    animation: bounce 1s infinite alternate;
+    animation: fadeIn 0.5s;
   }
   
-  @keyframes bounce {
-    from { transform: translateY(0); }
-    to { transform: translateY(-10px); }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   }
   
-  .result-name {
-    font-size: 1.8em;
-    color: #55ff55;
+  .game-over h2 {
+    color: #ff5555;
+    font-size: 2.5em;
     text-shadow: 3px 3px 0 #000;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
   }
   
-  .result-desc {
-    line-height: 1.6;
-    font-size: 1.05em;
-    color: #ddd;
-    text-align: left;
-    margin-top: 15px;
+  .game-over p {
+    font-size: 1.3em;
+    margin-bottom: 25px;
+    color: #ffff55;
   }
   
-  .result-stats {
-    display: flex;
-    justify-content: space-around;
+  .canvas-container {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .mobile-controls {
+    display: none;
     margin-top: 20px;
-    flex-wrap: wrap;
     gap: 10px;
   }
   
-  .stat {
-    background: #2b2b2b;
-    border: 2px solid #555;
-    padding: 8px 15px;
-    font-size: 0.9em;
-  }
-  
-  .stat-label { color: #ffff55; }
-  
-  footer {
-    text-align: center;
-    margin-top: 20px;
-    color: #888;
-    font-size: 0.85em;
-  }
-  
-  .ny-footer {
-    color: #ffd700;
-    margin-top: 10px;
+  .mobile-btn {
+    background: #55aa55;
+    border: 3px solid #000;
+    box-shadow: inset 0 0 0 2px #77cc77, 3px 3px 0 rgba(0,0,0,0.5);
+    color: #fff;
+    width: 60px;
+    height: 60px;
+    font-size: 2em;
+    cursor: pointer;
     font-weight: bold;
-    text-shadow: 1px 1px 0 #000;
   }
   
-  @media (max-width: 500px) {
-    h1 { font-size: 1.3em; }
-    h2 { font-size: 1.1em; }
-    .container { padding: 20px 15px; }
-    .options { grid-template-columns: 1fr; }
-    .welcome-banner h1 { font-size: 1.3em; }
-    .menu-btn { font-size: 1.1em; padding: 15px 20px; }
-    .ny-greeting { font-size: 0.9em; }
+  .mobile-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: inset 0 0 0 2px #77cc77, 1px 1px 0 rgba(0,0,0,0.5);
+  }
+  
+  .d-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 60px);
+    grid-template-rows: repeat(3, 60px);
+    gap: 5px;
+    justify-content: center;
+  }
+  
+  .d-pad .mobile-btn:nth-child(1) { grid-column: 2; grid-row: 1; }
+  .d-pad .mobile-btn:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .d-pad .mobile-btn:nth-child(3) { grid-column: 3; grid-row: 2; }
+  .d-pad .mobile-btn:nth-child(4) { grid-column: 2; grid-row: 3; }
+  
+  @media (max-width: 600px) {
+    .mobile-controls { display: block; }
+    canvas { max-width: 100%; height: auto; }
+    h1 { font-size: 1.5em; }
+    .score-board { flex-direction: column; gap: 10px; }
   }
 </style>
 </head>
 <body>
 
 <div class="container">
+  <h1>🐍 ЗМЕЙКА 🐍</h1>
   
-  <div class="garland" id="garland"></div>
-  
-  <div class="screen active" id="menu-screen">
-    <div class="welcome-banner">
-      <h1 id="welcome-title">⛏ ДОБРО ПОЖАЛОВАТЬ В МИР МАЙНКРАФТА ⛏</h1>
-      <div class="subtitle" id="welcome-subtitle">Узнай, какой ты персонаж!</div>
-      <div class="ny-greeting" id="ny-greeting">🎄 С НОВЫМ ГОДОМ! 🎄</div>
+  <div class="score-board">
+    <div class="score-item">
+      <div class="score-label">СЧЁТ</div>
+      <div class="score-value" id="score">0</div>
     </div>
-    <div class="menu-buttons">
-      <button class="menu-btn" onclick="startQuiz()" id="btn-play">▶ ИГРАТЬ</button>
-      <button class="menu-btn secondary" onclick="showScreen('language-screen')" id="btn-lang">🌐 СМЕНИТЬ ЯЗЫК</button>
+    <div class="score-item">
+      <div class="score-label">РЕКОРД</div>
+      <div class="score-value" id="highScore">0</div>
     </div>
   </div>
   
-  <div class="screen" id="language-screen">
-    <h1 id="lang-title">🌐 ВЫБЕРИТЕ ЯЗЫК</h1>
-    <div class="lang-buttons">
-      <button class="lang-btn" onclick="setLanguage('ru')" data-lang="ru">
-        <span class="lang-flag">🇷🇺</span>
-        <span class="lang-name">Русский</span>
-        <span class="lang-check" data-check="ru">✓</span>
-      </button>
-      <button class="lang-btn" onclick="setLanguage('en')" data-lang="en">
-        <span class="lang-flag">🇬🇧</span>
-        <span class="lang-name">English</span>
-        <span class="lang-check" data-check="en">✓</span>
-      </button>
-      <button class="lang-btn" onclick="setLanguage('zh')" data-lang="zh">
-        <span class="lang-flag">🇨🇳</span>
-        <span class="lang-name">中文</span>
-        <span class="lang-check" data-check="zh">✓</span>
-      </button>
+  <div class="canvas-container">
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <div class="game-over" id="gameOver">
+      <h2>💀 GAME OVER 💀</h2>
+      <p>Ваш счёт: <span id="finalScore">0</span></p>
+      <button class="btn" onclick="restartGame()">🔄 ИГРАТЬ СНОВА</button>
     </div>
-    <button class="menu-btn back" onclick="showScreen('menu-screen')" id="btn-back" style="margin-top: 20px;">← НАЗАД</button>
   </div>
   
-  <div class="screen" id="quiz-screen">
-    <div class="progress-bar">
-      <div class="progress-fill" id="progress-fill"></div>
-      <div class="progress-text" id="progress-text">1 / 10</div>
-    </div>
-    <h2 id="question-text"></h2>
-    <div class="options" id="options"></div>
+  <div class="controls">
+    <button class="btn" id="startBtn" onclick="startGame()">▶ СТАРТ</button>
+    <button class="btn secondary" id="pauseBtn" onclick="togglePause()">⏸ ПАУЗА</button>
   </div>
   
-  <div class="screen" id="result-screen">
-    <h1 id="result-title">🏆 РЕЗУЛЬТАТ 🏆</h1>
-    <div class="result-card">
-      <span class="result-emoji" id="result-emoji"></span>
-      <div class="result-name" id="result-name"></div>
-      <div class="result-desc" id="result-desc"></div>
-      <div class="result-stats" id="result-stats"></div>
+  <div class="mobile-controls">
+    <div class="d-pad">
+      <button class="mobile-btn" onclick="changeDirection('UP')">↑</button>
+      <button class="mobile-btn" onclick="changeDirection('LEFT')">←</button>
+      <button class="mobile-btn" onclick="changeDirection('RIGHT')">→</button>
+      <button class="mobile-btn" onclick="changeDirection('DOWN')">↓</button>
     </div>
-    <button class="menu-btn" onclick="startQuiz()" id="btn-restart">🔄 НОВЫЕ ВОПРОСЫ</button>
-    <button class="menu-btn secondary" onclick="showScreen('menu-screen')" id="btn-to-menu" style="margin-top: 10px;">🏠 В МЕНЮ</button>
-    <footer id="footer-text">Создано с любовью к Minecraft ❤️</footer>
-    <div class="ny-footer" id="ny-footer">🎄 С НОВЫМ ГОДОМ! 🎅</div>
   </div>
   
+  <div class="instructions">
+    🎮 <b>Управление:</b> Стрелки на клавиатуре или кнопки на экране<br>
+    🍎 <b>Цель:</b> Собирай яблоки и расти!<br>
+    💀 <b>Проигрыш:</b> Врезался в стену или в себя — игра окончена<br>
+    ⏸ <b>Пауза:</b> Кнопка "Пауза" или клавиша "P"
+  </div>
 </div>
 
 <script>
-function createGarland() {
-  const garland = document.getElementById('garland');
-  const colors = ['red', 'green', 'yellow', 'blue'];
-  const count = 20;
-  for (let i = 0; i < count; i++) {
-    const light = document.createElement('div');
-    light.className = `light ${colors[i % colors.length]}`;
-    light.style.animationDelay = `${(i * 0.15) % 1.5}s`;
-    garland.appendChild(light);
-  }
-}
-createGarland();
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
 
-function createSnow() {
-  const snowflakes = ['❄', '❅', '❆', '✦', '✧'];
-  const body = document.body;
-  for (let i = 0; i < 40; i++) {
-    const flake = document.createElement('div');
-    flake.className = 'snowflake';
-    flake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
-    flake.style.left = Math.random() * 100 + 'vw';
-    flake.style.fontSize = (Math.random() * 15 + 10) + 'px';
-    flake.style.animationDuration = (Math.random() * 8 + 6) + 's';
-    flake.style.animationDelay = Math.random() * 10 + 's';
-    flake.style.opacity = Math.random() * 0.6 + 0.4;
-    body.appendChild(flake);
-  }
-}
-createSnow();
+// Настройки игры
+const gridSize = 20;
+const tileCount = canvas.width / gridSize;
 
-const translations = {
-  ru: {
-    welcome: "⛏ ДОБРО ПОЖАЛОВАТЬ В МИР МАЙНКРАФТА ⛏",
-    welcomeSubtitle: "Узнай, какой ты персонаж!",
-    nyGreeting: "🎄 С НОВЫМ ГОДОМ! 🎄",
-    play: "▶ ИГРАТЬ",
-    changeLang: "🌐 СМЕНИТЬ ЯЗЫК",
-    chooseLang: "🌐 ВЫБЕРИТЕ ЯЗЫК",
-    back: "← НАЗАД",
-    resultTitle: "🏆 РЕЗУЛЬТАТ 🏆",
-    restart: "🔄 НОВЫЕ ВОПРОСЫ",
-    toMenu: "🏠 В МЕНЮ",
-    footer: "Создано с любовью к Minecraft ❤️",
-    nyFooter: "🎄 С НОВЫМ ГОДОМ! 🎅",
-    answers: {
-      yes: "✅ ДА",
-      no: "❌ НЕТ",
-      partial: "🔶 ЧАСТИЧНО",
-      possible: "🔷 ВОЗМОЖНО",
-      unknown: "❓ НЕ ЗНАЮ"
-    }
-  },
-  en: {
-    welcome: "⛏ WELCOME TO THE MINECRAFT WORLD ⛏",
-    welcomeSubtitle: "Find out which character you are!",
-    nyGreeting: "🎄 HAPPY NEW YEAR! 🎄",
-    play: "▶ PLAY",
-    changeLang: "🌐 CHANGE LANGUAGE",
-    chooseLang: "🌐 CHOOSE LANGUAGE",
-    back: "← BACK",
-    resultTitle: "🏆 RESULT 🏆",
-    restart: "🔄 NEW QUESTIONS",
-    toMenu: "🏠 TO MENU",
-    footer: "Made with love for Minecraft ❤️",
-    nyFooter: "🎄 HAPPY NEW YEAR! 🎅",
-    answers: {
-      yes: "✅ YES",
-      no: "❌ NO",
-      partial: "🔶 PARTLY",
-      possible: "🔷 POSSIBLY",
-      unknown: "❓ DON'T KNOW"
-    }
-  },
-  zh: {
-    welcome: "⛏ 欢迎来到我的世界 ⛏",
-    welcomeSubtitle: "看看你是哪个角色！",
-    nyGreeting: "🎄 新年快乐！🎄",
-    play: "▶ 开始游戏",
-    changeLang: "🌐 切换语言",
-    chooseLang: "🌐 选择语言",
-    back: "← 返回",
-    resultTitle: "🏆 结果 🏆",
-    restart: "🔄 新问题",
-    toMenu: "🏠 返回菜单",
-    footer: "用对 Minecraft 的爱制作 ❤️",
-    nyFooter: "🎄 新年快乐！🎅",
-    answers: {
-      yes: "✅ 是",
-      no: "❌ 否",
-      partial: "🔶 部分",
-      possible: "🔷 可能",
-      unknown: "❓ 不知道"
-    }
-  }
+// Игровые переменные
+let snake = [{ x: 10, y: 10 }];
+let food = { x: 15, y: 15 };
+let dx = 0;
+let dy = 0;
+let score = 0;
+let highScore = localStorage.getItem('snakeHighScore') || 0;
+let gameLoop;
+let isGameRunning = false;
+let isPaused = false;
+let gameSpeed = 150;
+
+// Цвета в стиле Minecraft
+const colors = {
+  snakeHead: '#55ff55',
+  snakeBody: '#2d8a2d',
+  snakeBodyAlt: '#3a9a3a',
+  food: '#ff5555',
+  foodShadow: '#aa0000',
+  grid: '#2a2a2a',
+  gridLine: '#1a1a1a'
 };
 
-// ===== БОЛЬШОЙ ПУЛ ВОПРОСОВ (46 штук!) =====
-const allQuestions = [
-  // ===== БАЗОВЫЕ ВОПРОСЫ =====
-  {
-    q: {
-      ru: "🌅 Тебе нравится строить и обустраивать свой дом?",
-      en: "🌅 Do you like building and decorating your home?",
-      zh: "🌅 你喜欢建造和装饰你的房子吗？"
-    },
-    scores: {
-      yes: { steve: 3, villager: 2 },
-      no: { alex: 2, enderman: 1 },
-      unknown: { creeper: 1 },
-      partial: { steve: 1, alex: 1 },
-      possible: { golem: 1, villager: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🗺️ Ты любишь исследовать новые места и биомы?",
-      en: "🗺️ Do you love exploring new places and biomes?",
-      zh: "🗺️ 你喜欢探索新的地方和生物群系吗？"
-    },
-    scores: {
-      yes: { alex: 4 },
-      no: { villager: 3 },
-      unknown: { enderman: 2 },
-      partial: { alex: 2, steve: 1 },
-      possible: { enderman: 1, alex: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "⚔️ Тебе нравится сражаться с мобами?",
-      en: "⚔️ Do you like fighting mobs?",
-      zh: "⚔️ 你喜欢和怪物战斗吗？"
-    },
-    scores: {
-      yes: { steve: 2, skeleton: 2, wither: 1 },
-      no: { villager: 3, golem: 1 },
-      unknown: { creeper: 1 },
-      partial: { steve: 1, skeleton: 1 },
-      possible: { alex: 1, steve: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🔥 Тебя привлекает Незер и его опасности?",
-      en: "🔥 Are you attracted to the Nether and its dangers?",
-      zh: "🔥 你被下界和它的危险吸引吗？"
-    },
-    scores: {
-      yes: { piglin: 3, wither: 2 },
-      no: { villager: 2 },
-      unknown: { enderman: 2 },
-      partial: { alex: 2, steve: 1 },
-      possible: { piglin: 1, alex: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🌌 Ты хотел бы посетить Край?",
-      en: "🌌 Would you like to visit the End?",
-      zh: "🌌 你想去末地吗？"
-    },
-    scores: {
-      yes: { enderman: 4, alex: 1 },
-      no: { villager: 2, steve: 1 },
-      unknown: { enderman: 2 },
-      partial: { alex: 2, steve: 1 },
-      possible: { enderman: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "💎 Ты ценишь редкие ресурсы и богатство?",
-      en: "💎 Do you value rare resources and wealth?",
-      zh: "💎 你看重稀有资源和财富吗？"
-    },
-    scores: {
-      yes: { piglin: 4, wither: 1 },
-      no: { enderman: 2, creeper: 1 },
-      unknown: { villager: 1 },
-      partial: { steve: 2, piglin: 1 },
-      possible: { piglin: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🛡️ Ты готов защищать других, даже если это опасно?",
-      en: "🛡️ Are you ready to protect others, even if it's dangerous?",
-      zh: "🛡️ 即使危险，你愿意保护别人吗？"
-    },
-    scores: {
-      yes: { golem: 4, steve: 1 },
-      no: { creeper: 2, enderman: 1 },
-      unknown: { skeleton: 1 },
-      partial: { golem: 2, steve: 1 },
-      possible: { golem: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🌙 Ты предпочитаешь действовать в одиночку?",
-      en: "🌙 Do you prefer to act alone?",
-      zh: "🌙 你更喜欢独自行动吗？"
-    },
-    scores: {
-      yes: { enderman: 3, skeleton: 2 },
-      no: { villager: 3, golem: 1 },
-      unknown: { creeper: 2 },
-      partial: { alex: 2, steve: 1 },
-      possible: { enderman: 1, skeleton: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "💥 Тебе нравится создавать хаос и разрушения?",
-      en: "💥 Do you like creating chaos and destruction?",
-      zh: "💥 你喜欢制造混乱和破坏吗？"
-    },
-    scores: {
-      yes: { creeper: 4, wither: 2 },
-      no: { villager: 3, golem: 2 },
-      unknown: { enderman: 1 },
-      partial: { creeper: 2, alex: 1 },
-      possible: { creeper: 2, wither: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🤝 Ты любишь торговать и общаться с другими?",
-      en: "🤝 Do you like trading and socializing with others?",
-      zh: "🤝 你喜欢和别人交易和社交吗？"
-    },
-    scores: {
-      yes: { villager: 4, piglin: 1 },
-      no: { enderman: 3, skeleton: 1 },
-      unknown: { creeper: 2 },
-      partial: { villager: 2, steve: 1 },
-      possible: { villager: 2, piglin: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🌑 Ты любишь ночные приключения?",
-      en: "🌑 Do you love nighttime adventures?",
-      zh: "🌑 你喜欢夜间冒险吗？"
-    },
-    scores: {
-      yes: { enderman: 3, alex: 2 },
-      no: { villager: 3 },
-      unknown: { creeper: 1 },
-      partial: { steve: 2, skeleton: 1 },
-      possible: { enderman: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🐄 Тебе нравится разводить животных и фермерство?",
-      en: "🐄 Do you like breeding animals and farming?",
-      zh: "🐄 你喜欢饲养动物和务农吗？"
-    },
-    scores: {
-      yes: { villager: 4, steve: 1 },
-      no: { enderman: 2, wither: 1 },
-      unknown: { creeper: 1 },
-      partial: { steve: 2, villager: 1 },
-      possible: { golem: 1, villager: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "⚙️ Тебя увлекают механизмы из красной пыли?",
-      en: "⚙️ Are you fascinated by redstone mechanisms?",
-      zh: "⚙️ 你对红石机械着迷吗？"
-    },
-    scores: {
-      yes: { steve: 3, alex: 1 },
-      no: { creeper: 2, enderman: 1 },
-      unknown: { villager: 1 },
-      partial: { steve: 2, alex: 1 },
-      possible: { steve: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🧪 Ты любишь варить зелья и экспериментировать?",
-      en: "🧪 Do you like brewing potions and experimenting?",
-      zh: "🧪 你喜欢酿造药水和实验吗？"
-    },
-    scores: {
-      yes: { enderman: 3, alex: 2 },
-      no: { creeper: 2, piglin: 1 },
-      unknown: { skeleton: 1 },
-      partial: { steve: 2, enderman: 1 },
-      possible: { enderman: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "✨ Тебе нравится зачаровывать оружие и броню?",
-      en: "✨ Do you like enchanting weapons and armor?",
-      zh: "✨ 你喜欢附魔武器和盔甲吗？"
-    },
-    scores: {
-      yes: { steve: 3, wither: 1 },
-      no: { villager: 2, creeper: 1 },
-      unknown: { skeleton: 1 },
-      partial: { alex: 2, steve: 1 },
-      possible: { steve: 2, enderman: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "⛏️ Ты любишь копаться в пещерах и шахтах?",
-      en: "⛏️ Do you like digging in caves and mines?",
-      zh: "⛏️ 你喜欢在洞穴和矿井里挖掘吗？"
-    },
-    scores: {
-      yes: { steve: 4, alex: 1 },
-      no: { enderman: 2, villager: 1 },
-      unknown: { creeper: 1 },
-      partial: { steve: 2, alex: 1 },
-      possible: { steve: 2, piglin: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🌊 Тебя привлекают океаны и подводные приключения?",
-      en: "🌊 Are you attracted to oceans and underwater adventures?",
-      zh: "🌊 你被海洋和水下冒险吸引吗？"
-    },
-    scores: {
-      yes: { alex: 4, enderman: 1 },
-      no: { villager: 2, creeper: 1 },
-      unknown: { skeleton: 1 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🏘️ Ты любишь жить рядом с деревнями и жителями?",
-      en: "🏘️ Do you like living near villages and villagers?",
-      zh: "🏘️ 你喜欢住在村庄和村民附近吗？"
-    },
-    scores: {
-      yes: { villager: 4, golem: 1 },
-      no: { enderman: 3, creeper: 1 },
-      unknown: { skeleton: 1 },
-      partial: { steve: 2, villager: 1 },
-      possible: { villager: 2, golem: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🐴 Ты любишь путешествовать верхом или на лодке?",
-      en: "🐴 Do you like traveling on horseback or by boat?",
-      zh: "🐴 你喜欢骑马或乘船旅行吗？"
-    },
-    scores: {
-      yes: { alex: 4 },
-      no: { villager: 3 },
-      unknown: { enderman: 1 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🪽 Ты мечтаешь летать на элитре?",
-      en: "🪽 Do you dream of flying with elytra?",
-      zh: "🪽 你梦想用鞘翅飞翔吗？"
-    },
-    scores: {
-      yes: { alex: 4, enderman: 1 },
-      no: { villager: 2, golem: 1 },
-      unknown: { creeper: 1 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2, enderman: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🐉 Ты хочешь победить Дракона Края?",
-      en: "🐉 Do you want to defeat the Ender Dragon?",
-      zh: "🐉 你想打败末影龙吗？"
-    },
-    scores: {
-      yes: { alex: 3, steve: 2 },
-      no: { villager: 3 },
-      unknown: { enderman: 2 },
-      partial: { steve: 2, alex: 1 },
-      possible: { alex: 2, enderman: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "💀 Ты готов призвать Иссушителя?",
-      en: "💀 Are you ready to summon the Wither?",
-      zh: "💀 你准备好召唤凋灵了吗？"
-    },
-    scores: {
-      yes: { wither: 4, steve: 1 },
-      no: { villager: 3, golem: 1 },
-      unknown: { enderman: 1 },
-      partial: { wither: 2, steve: 1 },
-      possible: { wither: 3 }
-    }
-  },
-  {
-    q: {
-      ru: "🐺 Ты заводишь питомцев (волков, котов)?",
-      en: "🐺 Do you keep pets (wolves, cats)?",
-      zh: "🐺 你养宠物（狼、猫）吗？"
-    },
-    scores: {
-      yes: { alex: 3, golem: 1 },
-      no: { enderman: 2, skeleton: 1 },
-      unknown: { creeper: 1 },
-      partial: { steve: 2, alex: 1 },
-      possible: { alex: 2, golem: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "⚔️ Тебе нравится PvP и соревнования с игроками?",
-      en: "⚔️ Do you like PvP and competing with players?",
-      zh: "⚔️ 你喜欢PvP和与其他玩家竞争吗？"
-    },
-    scores: {
-      yes: { skeleton: 3, wither: 2 },
-      no: { villager: 3, golem: 1 },
-      unknown: { creeper: 1 },
-      partial: { steve: 2, skeleton: 1 },
-      possible: { skeleton: 2, steve: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🎨 Ты любишь творческий режим и креатив?",
-      en: "🎨 Do you love Creative mode and building?",
-      zh: "🎨 你喜欢创造模式和建筑吗？"
-    },
-    scores: {
-      yes: { steve: 3, alex: 2 },
-      no: { skeleton: 2, wither: 1 },
-      unknown: { creeper: 1 },
-      partial: { steve: 2, villager: 1 },
-      possible: { steve: 2, alex: 1 }
-    }
-  },
+// Обновление рекорда
+document.getElementById('highScore').textContent = highScore;
+
+// Рисование игры
+function draw() {
+  // Очистка canvas
+  ctx.fillStyle = colors.grid;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   
-  // ===== НОВЫЕ ВОПРОСЫ (добавленные) =====
-  {
-    q: {
-      ru: "🎵 Ты слушаешь пластинки в музыкальном проигрывателе?",
-      en: "🎵 Do you listen to records in the jukebox?",
-      zh: "🎵 你在唱片机里听唱片吗？"
-    },
-    scores: {
-      yes: { alex: 3, steve: 1 },
-      no: { skeleton: 2, wither: 1 },
-      unknown: { enderman: 1 },
-      partial: { alex: 2, villager: 1 },
-      possible: { alex: 2, steve: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🗼 Ты строишь маяки для особых эффектов?",
-      en: "🗼 Do you build beacons for special effects?",
-      zh: "🗼 你建造信标来获得特殊效果吗？"
-    },
-    scores: {
-      yes: { steve: 3, alex: 2 },
-      no: { creeper: 2, enderman: 1 },
-      unknown: { villager: 1 },
-      partial: { steve: 2, alex: 1 },
-      possible: { steve: 2, golem: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🐝 Тебе нравится разводить пчёл и собирать мёд?",
-      en: "🐝 Do you like breeding bees and collecting honey?",
-      zh: "🐝 你喜欢养蜂和收集蜂蜜吗？"
-    },
-    scores: {
-      yes: { villager: 3, steve: 2 },
-      no: { creeper: 2, wither: 1 },
-      unknown: { enderman: 1 },
-      partial: { villager: 2, alex: 1 },
-      possible: { villager: 2, steve: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🍖 Ты любишь готовить еду и пробовать новые рецепты?",
-      en: "🍖 Do you like cooking food and trying new recipes?",
-      zh: "🍖 你喜欢烹饪和尝试新食谱吗？"
-    },
-    scores: {
-      yes: { villager: 3, steve: 2 },
-      no: { enderman: 2, skeleton: 1 },
-      unknown: { creeper: 1 },
-      partial: { villager: 2, alex: 1 },
-      possible: { villager: 2, steve: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "📚 Ты любишь писать книги и создавать библиотеки?",
-      en: "📚 Do you like writing books and creating libraries?",
-      zh: "📚 你喜欢写书和建造图书馆吗？"
-    },
-    scores: {
-      yes: { enderman: 3, villager: 2 },
-      no: { creeper: 2, piglin: 1 },
-      unknown: { skeleton: 1 },
-      partial: { steve: 2, enderman: 1 },
-      possible: { enderman: 2, villager: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🔨 Ты используешь наковальню для ремонта и переименования?",
-      en: "🔨 Do you use the anvil for repair and renaming?",
-      zh: "🔨 你用铁砧修理和重命名物品吗？"
-    },
-    scores: {
-      yes: { steve: 3, alex: 1 },
-      no: { creeper: 2, enderman: 1 },
-      unknown: { villager: 1 },
-      partial: { steve: 2, alex: 1 },
-      possible: { steve: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🌀 Ты строишь порталы в другие измерения?",
-      en: "🌀 Do you build portals to other dimensions?",
-      zh: "🌀 你建造通往其他维度的传送门吗？"
-    },
-    scores: {
-      yes: { alex: 3, enderman: 2 },
-      no: { villager: 3 },
-      unknown: { enderman: 2 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2, enderman: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🔦 Ты любишь освещать территорию факелами?",
-      en: "🔦 Do you like lighting up areas with torches?",
-      zh: "🔦 你喜欢用火炬照亮区域吗？"
-    },
-    scores: {
-      yes: { steve: 3, villager: 2 },
-      no: { enderman: 3, creeper: 1 },
-      unknown: { skeleton: 1 },
-      partial: { steve: 2, alex: 1 },
-      possible: { steve: 2, villager: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🐎 Ты разводишь лошадей и ослов?",
-      en: "🐎 Do you breed horses and donkeys?",
-      zh: "🐎 你养马和驴吗？"
-    },
-    scores: {
-      yes: { alex: 3, steve: 1 },
-      no: { enderman: 2, villager: 1 },
-      unknown: { creeper: 1 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🏹 Ты используешь арбалет или лук с фейерверками?",
-      en: "🏹 Do you use a crossbow or bow with fireworks?",
-      zh: "🏹 你使用弩或用烟花的弓吗？"
-    },
-    scores: {
-      yes: { skeleton: 3, alex: 2 },
-      no: { villager: 2, steve: 1 },
-      unknown: { creeper: 1 },
-      partial: { skeleton: 2, alex: 1 },
-      possible: { skeleton: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🏴‍☠️ Ты исследуешь затонувшие корабли и подводные руины?",
-      en: "🏴‍☠️ Do you explore shipwrecks and underwater ruins?",
-      zh: "🏴‍☠️ 你探索沉船和水下废墟吗？"
-    },
-    scores: {
-      yes: { alex: 4 },
-      no: { villager: 2, golem: 1 },
-      unknown: { enderman: 1 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2 }
-    }
-  },
-  {
-    q: {
-      ru: "🏰 Ты рейдишь аванпосты разбойников?",
-      en: "🏰 Do you raid pillager outposts?",
-      zh: "🏰 你袭击掠夺者前哨站吗？"
-    },
-    scores: {
-      yes: { alex: 3, steve: 2 },
-      no: { villager: 3, golem: 1 },
-      unknown: { enderman: 1 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2, skeleton: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🐢 Ты заботишься о черепахах и морских существах?",
-      en: "🐢 Do you care for turtles and sea creatures?",
-      zh: "🐢 你照顾海龟和海洋生物吗？"
-    },
-    scores: {
-      yes: { alex: 3, golem: 2 },
-      no: { piglin: 2, wither: 1 },
-      unknown: { creeper: 1 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2, golem: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🌸 Ты любишь вишнёвые рощи и красивые биомы?",
-      en: "🌸 Do you love cherry groves and beautiful biomes?",
-      zh: "🌸 你喜欢樱花林和美丽的生物群系吗？"
-    },
-    scores: {
-      yes: { alex: 3, villager: 2 },
-      no: { wither: 2, creeper: 1 },
-      unknown: { enderman: 2 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2, villager: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🦊 Ты приручаешь лис и других диких животных?",
-      en: "🦊 Do you tame foxes and other wild animals?",
-      zh: "🦊 你驯服狐狸和其他野生动物吗？"
-    },
-    scores: {
-      yes: { alex: 3, golem: 1 },
-      no: { enderman: 2, skeleton: 1 },
-      unknown: { creeper: 1 },
-      partial: { alex: 2, steve: 1 },
-      possible: { alex: 2, golem: 1 }
-    }
-  },
-  
-  // ===== НОВОГОДНИЕ ВОПРОСЫ =====
-  {
-    q: {
-      ru: "🎄 Ты любишь Новый год и зимние праздники?",
-      en: "🎄 Do you love New Year and winter holidays?",
-      zh: "🎄 你喜欢新年和冬季节日吗？"
-    },
-    scores: {
-      yes: { snowgolem: 4, villager: 1 },
-      no: { wither: 2, creeper: 1 },
-      unknown: { enderman: 1 },
-      partial: { snowgolem: 2, steve: 1 },
-      possible: { snowgolem: 3 }
-    }
-  },
-  {
-    q: {
-      ru: "⛄ Ты строишь снеговиков зимой?",
-      en: "⛄ Do you build snowmen in winter?",
-      zh: "⛄ 你冬天堆雪人吗？"
-    },
-    scores: {
-      yes: { snowgolem: 4, steve: 1 },
-      no: { piglin: 2, enderman: 1 },
-      unknown: { creeper: 1 },
-      partial: { snowgolem: 2, alex: 1 },
-      possible: { snowgolem: 3 }
-    }
-  },
-  {
-    q: {
-      ru: "🎁 Ты любишь дарить подарки друзьям?",
-      en: "🎁 Do you like giving gifts to friends?",
-      zh: "🎁 你喜欢给朋友送礼物吗？"
-    },
-    scores: {
-      yes: { snowgolem: 3, villager: 2, golem: 1 },
-      no: { enderman: 2, wither: 1 },
-      unknown: { skeleton: 1 },
-      partial: { snowgolem: 2, steve: 1 },
-      possible: { snowgolem: 2, villager: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "✨ Ты украшаешь дом к праздникам?",
-      en: "✨ Do you decorate your home for holidays?",
-      zh: "✨ 你为节日装饰你的家吗？"
-    },
-    scores: {
-      yes: { snowgolem: 3, villager: 2, steve: 1 },
-      no: { enderman: 2, creeper: 1 },
-      unknown: { skeleton: 1 },
-      partial: { snowgolem: 2, alex: 1 },
-      possible: { snowgolem: 2, villager: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🌟 Ты веришь в новогодние чудеса?",
-      en: "🌟 Do you believe in New Year miracles?",
-      zh: "🌟 你相信新年奇迹吗？"
-    },
-    scores: {
-      yes: { snowgolem: 4, golem: 1 },
-      no: { wither: 2, skeleton: 1 },
-      unknown: { enderman: 2 },
-      partial: { snowgolem: 2, steve: 1 },
-      possible: { snowgolem: 3 }
-    }
-  },
-  {
-    q: {
-      ru: "❄️ Тебе нравится зимняя погода и снег?",
-      en: "❄️ Do you like winter weather and snow?",
-      zh: "❄️ 你喜欢冬天的天气和雪吗？"
-    },
-    scores: {
-      yes: { snowgolem: 4, alex: 1 },
-      no: { piglin: 3 },
-      unknown: { enderman: 1 },
-      partial: { snowgolem: 2, steve: 1 },
-      possible: { snowgolem: 3 }
-    }
-  },
-  {
-    q: {
-      ru: "🎆 Ты запускаешь фейерверки в новогоднюю ночь?",
-      en: "🎆 Do you launch fireworks on New Year's Eve?",
-      zh: "🎆 你在新年夜放烟花吗？"
-    },
-    scores: {
-      yes: { snowgolem: 3, alex: 2 },
-      no: { enderman: 2, skeleton: 1 },
-      unknown: { creeper: 1 },
-      partial: { snowgolem: 2, steve: 1 },
-      possible: { snowgolem: 2, alex: 1 }
-    }
-  },
-  {
-    q: {
-      ru: "🎅 Ты веришь в Санту (или Деда Мороза)?",
-      en: "🎅 Do you believe in Santa Claus?",
-      zh: "🎅 你相信圣诞老人吗？"
-    },
-    scores: {
-      yes: { snowgolem: 4, golem: 1 },
-      no: { wither: 2, skeleton: 1 },
-      unknown: { enderman: 2 },
-      partial: { snowgolem: 2, steve: 1 },
-      possible: { snowgolem: 3 }
-    }
-  },
-  {
-    q: {
-      ru: "🍊 Ты любишь мандарины — символ Нового года?",
-      en: "🍊 Do you love tangerines — a symbol of New Year?",
-      zh: "🍊 你喜欢作为新年象征的橘子吗？"
-    },
-    scores: {
-      yes: { snowgolem: 3, villager: 2 },
-      no: { piglin: 2, enderman: 1 },
-      unknown: { creeper: 1 },
-      partial: { snowgolem: 2, steve: 1 },
-      possible: { snowgolem: 2, villager: 1 }
-    }
+  // Сетка
+  ctx.strokeStyle = colors.gridLine;
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= tileCount; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * gridSize, 0);
+    ctx.lineTo(i * gridSize, canvas.height);
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.moveTo(0, i * gridSize);
+    ctx.lineTo(canvas.width, i * gridSize);
+    ctx.stroke();
   }
-];
-
-const characters = {
-  steve: {
-    emoji: "⛏️",
-    name: {
-      ru: "Стив — Классический Выживальщик",
-      en: "Steve — Classic Survivalist",
-      zh: "史蒂夫 — 经典生存者"
-    },
-    desc: {
-      ru: "Ты — настоящий мастер своего дела! Как Стив, ты умеешь всё: рубить деревья, строить дома, сражаться с мобами и выживать в любых условиях. Ты надёжный, трудолюбивый и практичный. Твоя сила — в упорстве и золотых руках.",
-      en: "You are a true master of your craft! Like Steve, you can do everything: chop trees, build houses, fight mobs and survive in any conditions. You are reliable, hardworking and practical. Your strength is in persistence and golden hands.",
-      zh: "你是真正的大师！像史蒂夫一样，你什么都会：砍树、盖房子、打怪物、在任何条件下生存。你可靠、勤奋、务实。你的力量在于毅力和灵巧的双手。"
-    },
-    stats: {
-      ru: { "Сила": "⬛⬛⬛⬛⬜", "Хитрость": "⬛⬛⬛⬜⬜", "Дружелюбие": "⬛⬛⬛⬛⬜" },
-      en: { "Strength": "⬛⬛⬛⬛⬜", "Cunning": "⬛⬛⬛⬜⬜", "Friendliness": "⬛⬛⬛⬛⬜" },
-      zh: { "力量": "⬛⬛⬛⬛⬜", "机智": "⬛⬛⬛⬜⬜", "友善": "⬛⬛⬛⬛⬜" }
-    }
-  },
-  alex: {
-    emoji: "🗺️",
-    name: {
-      ru: "Алекс — Исследователь Приключений",
-      en: "Alex — Adventure Explorer",
-      zh: "艾丽克斯 — 冒险探索者"
-    },
-    desc: {
-      ru: "Ты — душа приключений! Как Алекс, ты не можешь сидеть на месте. Тебя манят неизведанные биомы, глубокие пещеры и далёкие измерения. Ты смелый, любознательный и всегда готов к новому вызову.",
-      en: "You are the soul of adventure! Like Alex, you can't sit still. Unexplored biomes, deep caves and distant dimensions attract you. You are brave, curious and always ready for a new challenge.",
-      zh: "你是冒险的灵魂！像艾丽克斯一样，你坐不住。未探索的生物群系、深邃的洞穴和遥远的维度吸引着你。你勇敢、好奇，随时准备迎接新挑战。"
-    },
-    stats: {
-      ru: { "Любопытство": "⬛⬛⬛⬛⬛", "Смелость": "⬛⬛⬛⬛⬜", "Скорость": "⬛⬛⬛⬛⬜" },
-      en: { "Curiosity": "⬛⬛⬛⬛⬛", "Courage": "⬛⬛⬛⬛⬜", "Speed": "⬛⬛⬛⬛⬜" },
-      zh: { "好奇心": "⬛⬛⬛⬛⬛", "勇气": "⬛⬛⬛⬛⬜", "速度": "⬛⬛⬛⬛⬜" }
-    }
-  },
-  golem: {
-    emoji: "🛡️",
-    name: {
-      ru: "Железный Голем — Защитник",
-      en: "Iron Golem — The Protector",
-      zh: "铁傀儡 — 守护者"
-    },
-    desc: {
-      ru: "Ты — воплощение доброты и силы! Как Железный Голем, ты всегда защищаешь слабых и стоишь на страже своих друзей. Ты надёжный, как скала, и бесстрашный в бою.",
-      en: "You are the embodiment of kindness and strength! Like the Iron Golem, you always protect the weak and stand guard over your friends. You are reliable as a rock and fearless in battle.",
-      zh: "你是善良和力量的化身！像铁傀儡一样，你总是保护弱者，守护你的朋友。你坚如磐石，在战斗中无所畏惧。"
-    },
-    stats: {
-      ru: { "Защита": "⬛⬛⬛⬛⬛", "Доброта": "⬛⬛⬛⬛⬛", "Сила": "⬛⬛⬛⬛⬜" },
-      en: { "Protection": "⬛⬛⬛⬛⬛", "Kindness": "⬛⬛⬛⬛⬛", "Strength": "⬛⬛⬛⬛⬜" },
-      zh: { "保护": "⬛⬛⬛⬛⬛", "善良": "⬛⬛⬛⬛⬛", "力量": "⬛⬛⬛⬛⬜" }
-    }
-  },
-  creeper: {
-    emoji: "💥",
-    name: {
-      ru: "Крипер — Хаос и Взрыв",
-      en: "Creeper — Chaos and Explosion",
-      zh: "苦力怕 — 混乱与爆炸"
-    },
-    desc: {
-      ru: "Ты — непредсказуемый и взрывной! Как Крипер, ты появляешься тихо, но оставляешь яркий след. В тебе живёт огонь хаоса — ты любишь ломать стереотипы и удивлять окружающих.",
-      en: "You are unpredictable and explosive! Like a Creeper, you appear quietly but leave a bright trace. The fire of chaos lives in you — you love to break stereotypes and surprise others.",
-      zh: "你不可预测且充满爆发力！像苦力怕一样，你悄然出现，却留下鲜明的痕迹。混乱之火在你心中燃烧——你喜欢打破刻板印象，给人惊喜。"
-    },
-    stats: {
-      ru: { "Хаос": "⬛⬛⬛⬛⬛", "Непредсказуемость": "⬛⬛⬛⬛⬛", "Тихость": "⬛⬛⬛⬜⬜" },
-      en: { "Chaos": "⬛⬛⬛⬛⬛", "Unpredictability": "⬛⬛⬛⬛⬛", "Stealth": "⬛⬛⬛⬜⬜" },
-      zh: { "混乱": "⬛⬛⬛⬛⬛", "不可预测": "⬛⬛⬛⬛⬛", "安静": "⬛⬛⬛⬜⬜" }
-    }
-  },
-  enderman: {
-    emoji: "🟪",
-    name: {
-      ru: "Эндермен — Загадочный Странник",
-      en: "Enderman — Mysterious Wanderer",
-      zh: "末影人 — 神秘漫游者"
-    },
-    desc: {
-      ru: "Ты — интроверт с тайной в глазах. Как Эндермен, ты любишь тишину, ночь и пустоту Края. Ты загадочный, умный и немного отстранённый от суеты мира.",
-      en: "You are an introvert with a secret in your eyes. Like an Enderman, you love silence, the night and the void of the End. You are mysterious, smart and a little detached from the hustle of the world.",
-      zh: "你是一个眼中藏着秘密的内向者。像末影人一样，你喜欢寂静、夜晚和末地的虚空。你神秘、聪明，与世界的喧嚣有些疏离。"
-    },
-    stats: {
-      ru: { "Загадочность": "⬛⬛⬛⬛⬛", "Магия": "⬛⬛⬛⬛⬜", "Интроверсия": "⬛⬛⬛⬛⬛" },
-      en: { "Mystery": "⬛⬛⬛⬛⬛", "Magic": "⬛⬛⬛⬛⬜", "Introversion": "⬛⬛⬛⬛⬛" },
-      zh: { "神秘": "⬛⬛⬛⬛⬛", "魔法": "⬛⬛⬛⬛⬜", "内向": "⬛⬛⬛⬛⬛" }
-    }
-  },
-  villager: {
-    emoji: "🏘️",
-    name: {
-      ru: "Житель Деревни — Мудрый Торговец",
-      en: "Villager — Wise Trader",
-      zh: "村民 — 睿智商人"
-    },
-    desc: {
-      ru: "Ты — душа общества! Как Житель деревни, ты ценишь мир, стабильность и хорошие отношения с окружающими. Ты мудрый, трудолюбивый и всегда готов помочь советом.",
-      en: "You are the soul of society! Like a Villager, you value peace, stability and good relations with others. You are wise, hardworking and always ready to help with advice.",
-      zh: "你是社会的灵魂！像村民一样，你珍视和平、稳定和良好的人际关系。你睿智、勤劳，随时准备提供建议。"
-    },
-    stats: {
-      ru: { "Мудрость": "⬛⬛⬛⬛⬜", "Мир": "⬛⬛⬛⬛⬛", "Торговля": "⬛⬛⬛⬛⬛" },
-      en: { "Wisdom": "⬛⬛⬛⬛⬜", "Peace": "⬛⬛⬛⬛⬛", "Trading": "⬛⬛⬛⬛⬛" },
-      zh: { "智慧": "⬛⬛⬛⬛⬜", "和平": "⬛⬛⬛⬛⬛", "交易": "⬛⬛⬛⬛⬛" }
-    }
-  },
-  piglin: {
-    emoji: "🪙",
-    name: {
-      ru: "Пиглин — Золотой Азарт",
-      en: "Piglin — Golden Gambler",
-      zh: "猪灵 — 黄金赌徒"
-    },
-    desc: {
-      ru: "Ты — азартный и амбициозный! Как Пиглин, ты обожаешь блеск золота и всё, что связано с богатством. Ты умеешь рисковать, вести дела и получать от жизни максимум.",
-      en: "You are adventurous and ambitious! Like a Piglin, you adore the shine of gold and everything related to wealth. You know how to take risks, do business and get the most out of life.",
-      zh: "你充满冒险精神和雄心壮志！像猪灵一样，你热爱黄金的光芒和一切与财富相关的事物。你懂得冒险、做生意，从生活中获取最大收益。"
-    },
-    stats: {
-      ru: { "Азарт": "⬛⬛⬛⬛⬛", "Амбиции": "⬛⬛⬛⬛⬜", "Обаяние": "⬛⬛⬛⬛⬜" },
-      en: { "Gamble": "⬛⬛⬛⬛⬛", "Ambition": "⬛⬛⬛⬛⬜", "Charm": "⬛⬛⬛⬛⬜" },
-      zh: { "冒险": "⬛⬛⬛⬛⬛", "野心": "⬛⬛⬛⬛⬜", "魅力": "⬛⬛⬛⬛⬜" }
-    }
-  },
-  wither: {
-    emoji: "💀",
-    name: {
-      ru: "Иссушитель — Тёмный Властелин",
-      en: "Wither — Dark Lord",
-      zh: "凋灵 — 黑暗领主"
-    },
-    desc: {
-      ru: "Ты — сильная личность с тёмной харизмой! Как Иссушитель, ты стремишься к власти и не боишься идти против правил. Ты амбициозный, решительный и готов на всё ради своей цели.",
-      en: "You are a strong personality with dark charisma! Like the Wither, you strive for power and are not afraid to go against the rules. You are ambitious, decisive and ready to do anything for your goal.",
-      zh: "你是一个有着黑暗魅力的强者！像凋灵一样，你追求权力，不惧打破规则。你有雄心、果断，愿意为达目的不择手段。"
-    },
-    stats: {
-      ru: { "Власть": "⬛⬛⬛⬛⬛", "Тьма": "⬛⬛⬛⬛⬛", "Сила воли": "⬛⬛⬛⬛⬜" },
-      en: { "Power": "⬛⬛⬛⬛⬛", "Darkness": "⬛⬛⬛⬛⬛", "Willpower": "⬛⬛⬛⬛⬜" },
-      zh: { "权力": "⬛⬛⬛⬛⬛", "黑暗": "⬛⬛⬛⬛⬛", "意志": "⬛⬛⬛⬛⬜" }
-    }
-  },
-  skeleton: {
-    emoji: "🏹",
-    name: {
-      ru: "Скелет — Меткий Стрелок",
-      en: "Skeleton — Sharp Shooter",
-      zh: "骷髅 — 神射手"
-    },
-    desc: {
-      ru: "Ты — точный, терпеливый и хладнокровный! Как Скелет-стрелок, ты предпочитаешь действовать на расстоянии, выжидая идеальный момент. Ты меткий, наблюдательный и никогда не промахиваешься.",
-      en: "You are precise, patient and cool-headed! Like a Skeleton archer, you prefer to act from a distance, waiting for the perfect moment. You are accurate, observant and never miss.",
-      zh: "你精准、耐心、冷静！像骷髅射手一样，你更喜欢远距离行动，等待完美时机。你准确、善于观察，从不失手。"
-    },
-    stats: {
-      ru: { "Точность": "⬛⬛⬛⬛⬛", "Терпение": "⬛⬛⬛⬛⬜", "Хладнокровие": "⬛⬛⬛⬛⬛" },
-      en: { "Accuracy": "⬛⬛⬛⬛⬛", "Patience": "⬛⬛⬛⬛⬜", "Cool-headed": "⬛⬛⬛⬛⬛" },
-      zh: { "精准": "⬛⬛⬛⬛⬛", "耐心": "⬛⬛⬛⬛⬜", "冷静": "⬛⬛⬛⬛⬛" }
-    }
-  },
-  snowgolem: {
-    emoji: "⛄",
-    name: {
-      ru: "Снежный Голем — Дух Праздника",
-      en: "Snow Golem — Spirit of the Holiday",
-      zh: "雪傀儡 — 节日之魂"
-    },
-    desc: {
-      ru: "Ты — воплощение новогоднего чуда! Как Снежный Голем, ты даришь радость, веришь в волшебство и создаёшь праздничную атмосферу вокруг себя. Ты добрый, щедрый и всегда готов разделить счастье с другими. Твоя улыбка согревает даже в самую холодную зиму! ❄️",
-      en: "You are the embodiment of a New Year miracle! Like the Snow Golem, you bring joy, believe in magic and create a festive atmosphere around you. You are kind, generous and always ready to share happiness with others. Your smile warms even the coldest winter! ❄️",
-      zh: "你是新年奇迹的化身！像雪傀儡一样，你带来欢乐，相信魔法，在你周围创造节日气氛。你善良、慷慨，总是愿意与他人分享快乐。你的微笑即使在最寒冷的冬天也能温暖人心！❄️"
-    },
-    stats: {
-      ru: { "Доброта": "⬛⬛⬛⬛⬛", "Праздничность": "⬛⬛⬛⬛⬛", "Щедрость": "⬛⬛⬛⬛⬛" },
-      en: { "Kindness": "⬛⬛⬛⬛⬛", "Festivity": "⬛⬛⬛⬛⬛", "Generosity": "⬛⬛⬛⬛⬛" },
-      zh: { "善良": "⬛⬛⬛⬛⬛", "节日": "⬛⬛⬛⬛⬛", "慷慨": "⬛⬛⬛⬛⬛" }
-    }
-  }
-};
-
-function shuffle(array) {
-  const arr = [...array];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function pickRandom(array, count) {
-  return shuffle(array).slice(0, count);
-}
-
-let currentLang = 'ru';
-const QUESTIONS_PER_GAME = 10;
-let currentQuestions = [];
-let currentQuestionIndex = 0;
-let scores = {};
-
-function t(key) {
-  const keys = key.split('.');
-  let val = translations[currentLang];
-  for (const k of keys) {
-    val = val?.[k];
-  }
-  return val || key;
-}
-
-function updateUITexts() {
-  document.getElementById('welcome-title').textContent = t('welcome');
-  document.getElementById('welcome-subtitle').textContent = t('welcomeSubtitle');
-  document.getElementById('ny-greeting').textContent = t('nyGreeting');
-  document.getElementById('btn-play').textContent = t('play');
-  document.getElementById('btn-lang').textContent = t('changeLang');
-  document.getElementById('lang-title').textContent = t('chooseLang');
-  document.getElementById('btn-back').textContent = t('back');
-  document.getElementById('result-title').textContent = t('resultTitle');
-  document.getElementById('btn-restart').textContent = t('restart');
-  document.getElementById('btn-to-menu').textContent = t('toMenu');
-  document.getElementById('footer-text').textContent = t('footer');
-  document.getElementById('ny-footer').textContent = t('nyFooter');
   
-  document.querySelectorAll('[data-check]').forEach(el => {
-    el.style.visibility = (el.dataset.check === currentLang) ? 'visible' : 'hidden';
-  });
+  // Еда (яблоко)
+  drawFood();
   
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.lang === currentLang);
-  });
-  
-  document.documentElement.lang = currentLang;
+  // Змейка
+  drawSnake();
 }
 
-function setLanguage(lang) {
-  currentLang = lang;
-  updateUITexts();
-  if (document.getElementById('quiz-screen').classList.contains('active')) {
-    showQuestion();
-  }
-  if (document.getElementById('result-screen').classList.contains('active')) {
-    showResult();
-  }
-  showScreen('menu-screen');
-}
-
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-
-function startQuiz() {
-  currentQuestions = pickRandom(allQuestions, QUESTIONS_PER_GAME);
-  currentQuestionIndex = 0;
-  scores = {};
-  showScreen('quiz-screen');
-  showQuestion();
-}
-
-function showQuestion() {
-  const q = currentQuestions[currentQuestionIndex];
-  document.getElementById('question-text').textContent = q.q[currentLang];
-  document.getElementById('progress-text').textContent = `${currentQuestionIndex + 1} / ${currentQuestions.length}`;
-  document.getElementById('progress-fill').style.width = `${((currentQuestionIndex) / currentQuestions.length) * 100}%`;
-  
-  const optionsDiv = document.getElementById('options');
-  optionsDiv.innerHTML = '';
-  
-  const answerTypes = [
-    { key: 'yes', class: 'yes' },
-    { key: 'no', class: 'no' },
-    { key: 'partial', class: 'partial' },
-    { key: 'possible', class: 'possible' },
-    { key: 'unknown', class: 'unknown' }
-  ];
-  
-  answerTypes.forEach(answer => {
-    const btn = document.createElement('button');
-    btn.className = `option-btn ${answer.class}`;
-    btn.textContent = t(`answers.${answer.key}`);
-    btn.onclick = () => selectAnswer(answer.key);
-    optionsDiv.appendChild(btn);
+function drawSnake() {
+  snake.forEach((segment, index) => {
+    const x = segment.x * gridSize;
+    const y = segment.y * gridSize;
+    
+    if (index === 0) {
+      // Голова
+      ctx.fillStyle = colors.snakeHead;
+      ctx.fillRect(x + 1, y + 1, gridSize - 2, gridSize - 2);
+      
+      // Тень
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(x + 1, y + gridSize - 4, gridSize - 2, 3);
+      
+      // Глаза
+      ctx.fillStyle = '#000';
+      if (dx === 1) { // Вправо
+        ctx.fillRect(x + 14, y + 5, 3, 3);
+        ctx.fillRect(x + 14, y + 12, 3, 3);
+      } else if (dx === -1) { // Влево
+        ctx.fillRect(x + 3, y + 5, 3, 3);
+        ctx.fillRect(x + 3, y + 12, 3, 3);
+      } else if (dy === -1) { // Вверх
+        ctx.fillRect(x + 5, y + 3, 3, 3);
+        ctx.fillRect(x + 12, y + 3, 3, 3);
+      } else if (dy === 1) { // Вниз
+        ctx.fillRect(x + 5, y + 14, 3, 3);
+        ctx.fillRect(x + 12, y + 14, 3, 3);
+      }
+    } else {
+      // Тело
+      ctx.fillStyle = index % 2 === 0 ? colors.snakeBody : colors.snakeBodyAlt;
+      ctx.fillRect(x + 2, y + 2, gridSize - 4, gridSize - 4);
+      
+      // Тень
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(x + 2, y + gridSize - 5, gridSize - 4, 3);
+    }
   });
 }
 
-function selectAnswer(answerKey) {
-  const q = currentQuestions[currentQuestionIndex];
-  const answerScores = q.scores[answerKey];
+function drawFood() {
+  const x = food.x * gridSize;
+  const y = food.y * gridSize;
   
-  for (const char in answerScores) {
-    scores[char] = (scores[char] || 0) + answerScores[char];
+  // Тень
+  ctx.fillStyle = colors.foodShadow;
+  ctx.fillRect(x + 2, y + 14, gridSize - 4, 4);
+  
+  // Яблоко
+  ctx.fillStyle = colors.food;
+  ctx.fillRect(x + 3, y + 3, gridSize - 6, gridSize - 6);
+  
+  // Блик
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.fillRect(x + 5, y + 5, 4, 4);
+  
+  // Листик
+  ctx.fillStyle = '#55aa55';
+  ctx.fillRect(x + 9, y + 2, 2, 3);
+}
+
+// Движение змейки
+function moveSnake() {
+  if (dx === 0 && dy === 0) return;
+  
+  const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+  
+  // Проверка столкновения со стеной
+  if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+    gameOver();
+    return;
   }
   
-  currentQuestionIndex++;
-  if (currentQuestionIndex < currentQuestions.length) {
-    showQuestion();
+  // Проверка столкновения с собой
+  for (let segment of snake) {
+    if (head.x === segment.x && head.y === segment.y) {
+      gameOver();
+      return;
+    }
+  }
+  
+  snake.unshift(head);
+  
+  // Проверка съедения еды
+  if (head.x === food.x && head.y === food.y) {
+    score++;
+    document.getElementById('score').textContent = score;
+    
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('snakeHighScore', highScore);
+      document.getElementById('highScore').textContent = highScore;
+    }
+    
+    generateFood();
+    
+    // Ускорение каждые 5 очков
+    if (score % 5 === 0 && gameSpeed > 50) {
+      gameSpeed -= 10;
+      clearInterval(gameLoop);
+      gameLoop = setInterval(gameStep, gameSpeed);
+    }
   } else {
-    showResult();
+    snake.pop();
   }
 }
 
-function showResult() {
-  document.getElementById('progress-fill').style.width = '100%';
+// Генерация еды
+function generateFood() {
+  let newFood;
+  let onSnake;
   
-  let winner = null;
-  let maxScore = -1;
-  for (const char in scores) {
-    if (scores[char] > maxScore) {
-      maxScore = scores[char];
-      winner = char;
+  do {
+    onSnake = false;
+    newFood = {
+      x: Math.floor(Math.random() * tileCount),
+      y: Math.floor(Math.random() * tileCount)
+    };
+    
+    for (let segment of snake) {
+      if (newFood.x === segment.x && newFood.y === segment.y) {
+        onSnake = true;
+        break;
+      }
     }
-  }
+  } while (onSnake);
   
-  if (!winner) winner = 'steve';
-  
-  const result = characters[winner];
-  document.getElementById('result-emoji').textContent = result.emoji;
-  document.getElementById('result-name').textContent = result.name[currentLang];
-  document.getElementById('result-desc').textContent = result.desc[currentLang];
-  
-  const statsDiv = document.getElementById('result-stats');
-  statsDiv.innerHTML = '';
-  const stats = result.stats[currentLang];
-  for (const stat in stats) {
-    const div = document.createElement('div');
-    div.className = 'stat';
-    div.innerHTML = `<span class="stat-label">${stat}:</span> ${stats[stat]}`;
-    statsDiv.appendChild(div);
-  }
-  
-  showScreen('result-screen');
+  food = newFood;
 }
 
-updateUITexts();
+// Игровой шаг
+function gameStep() {
+  if (!isPaused) {
+    moveSnake();
+    draw();
+  }
+}
+
+// Начало игры
+function startGame() {
+  if (isGameRunning) return;
+  
+  snake = [{ x: 10, y: 10 }];
+  dx = 1;
+  dy = 0;
+  score = 0;
+  gameSpeed = 150;
+  document.getElementById('score').textContent = score;
+  
+  generateFood();
+  draw();
+  
+  isGameRunning = true;
+  isPaused = false;
+  gameLoop = setInterval(gameStep, gameSpeed);
+  
+  document.getElementById('startBtn').textContent = '🔄 РЕСТАРТ';
+  document.getElementById('gameOver').classList.remove('active');
+}
+
+// Перезапуск игры
+function restartGame() {
+  clearInterval(gameLoop);
+  isGameRunning = false;
+  startGame();
+}
+
+// Конец игры
+function gameOver() {
+  clearInterval(gameLoop);
+  isGameRunning = false;
+  
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('gameOver').classList.add('active');
+  document.getElementById('startBtn').textContent = '▶ СТАРТ';
+}
+
+// Пауза
+function togglePause() {
+  if (!isGameRunning) return;
+  
+  isPaused = !isPaused;
+  document.getElementById('pauseBtn').textContent = isPaused ? '▶ ПРОДОЛЖИТЬ' : '⏸ ПАУЗА';
+}
+
+// Изменение направления
+function changeDirection(direction) {
+  if (!isGameRunning || isPaused) return;
+  
+  switch(direction) {
+    case 'UP':
+      if (dy !== 1) { dx = 0; dy = -1; }
+      break;
+    case 'DOWN':
+      if (dy !== -1) { dx = 0; dy = 1; }
+      break;
+    case 'LEFT':
+      if (dx !== 1) { dx = -1; dy = 0; }
+      break;
+    case 'RIGHT':
+      if (dx !== -1) { dx = 1; dy = 0; }
+      break;
+  }
+}
+
+// Управление клавиатурой
+document.addEventListener('keydown', (e) => {
+  switch(e.key) {
+    case 'ArrowUp':
+      e.preventDefault();
+      changeDirection('UP');
+      break;
+    case 'ArrowDown':
+      e.preventDefault();
+      changeDirection('DOWN');
+      break;
+    case 'ArrowLeft':
+      e.preventDefault();
+      changeDirection('LEFT');
+      break;
+    case 'ArrowRight':
+      e.preventDefault();
+      changeDirection('RIGHT');
+      break;
+    case 'p':
+    case 'P':
+      togglePause();
+      break;
+    case ' ':
+      e.preventDefault();
+      if (!isGameRunning) startGame();
+      break;
+  }
+});
+
+// Начальная отрисовка
+draw();
 </script>
 
 </body>
